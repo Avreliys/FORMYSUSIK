@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Будешь моим Валентином? 💖</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;800&display=swap');
+
+        :root {
+            --primary: #ff4d6d;
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            --shadow: 0 10px 30px rgba(255, 77, 109, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            /* Убираем синюю подсветку при тапе на iOS */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* dvh учитывает плавающую панель Safari */
+            min-height: 100dvh;
+            background: var(--bg-gradient);
+            font-family: -apple-system, BlinkMacSystemFont, 'Nunito', sans-serif;
+            overflow: hidden;
+            /* Блокируем "пружинивание" страницы */
+            overscroll-behavior: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 182, 193, 0.4);
+            animation: float 15s infinite linear;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            /* Эффект матового стекла (iOS style) */
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 40px 20px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            z-index: 10;
+            position: relative;
+            /* Учитываем безопасные зоны iPhone */
+            margin-bottom: env(safe-area-inset-bottom);
+            transition: all 0.3s ease;
+        }
+
+        .emoji-container {
+            font-size: 80px;
+            margin-bottom: 10px;
+            display: inline-block;
+            line-height: 1;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));
+            animation: swing 3s infinite ease-in-out;
+        }
+
+        @keyframes swing {
+            0%, 100% { transform: rotate(-8deg); }
+            50% { transform: rotate(8deg); }
+        }
+
+        .title {
+            font-size: 1.6rem;
+            color: #d63384;
+            font-weight: 800;
+            margin-bottom: 25px;
+            line-height: 1.3;
+            min-height: 3em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            position: relative;
+            min-height: 60px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.3s;
+            font-family: inherit;
+            touch-action: manipulation;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-yes {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+            z-index: 2;
+        }
+
+        .btn-no {
+            background-color: #f1f3f5;
+            color: #495057;
+            position: relative;
+            z-index: 1;
+        }
+
+        .final-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* Адаптив для маленьких экранов (iPhone SE/Mini) */
+        @media (max-width: 380px) {
+            .card { padding: 30px 15px; }
+            .emoji-container { font-size: 60px; }
+            .title { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="card">
+        <div class="emoji-container" id="emoji">🥺</div>
+        
+        <div class="title" id="question">Будешь моим Валентином?</div>
+        
+        <div class="buttons" id="btnContainer">
+            <button class="btn-yes" id="yesBtn">ДА! 💖</button>
+            <button class="btn-no" id="noBtn">Нет...</button>
+        </div>
+    </div>
+
+    <div class="card final-screen" id="final">
+        <div class="emoji-container">🥰</div>
+        <div class="title" style="min-height: auto;">УРААА! Люблю тебя! ❤️</div>
+        <p style="color: #666; font-size: 1.1rem; margin: 0;">Встречаемся 14-го февраля! 🎉</p>
+    </div>
+
+    <script>
+        const question = document.getElementById('question');
+        const emoji = document.getElementById('emoji');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const card = document.getElementById('card');
+        const finalScreen = document.getElementById('final');
+        const btnContainer = document.getElementById('btnContainer');
+
+        const phrases = [
+            "Нет...",
+            "Ты уверена? 🥺",
+            "Правда нет?",
+            "Подумай хорошенько! 🙏",
+            "Сердце разобьется... 💔",
+            "Я буду плакать...",
+            "Ну пожааалуйста!",
+            "У тебя нет выбора! 😈"
+        ];
+
+        let clickCount = 0;
+
+        noBtn.addEventListener('click', () => {
+            clickCount++;
+            
+            // Меняем смайлик
+            if (clickCount === 1) emoji.innerText = "😭";
+            if (clickCount > 4) emoji.innerText = "🤬";
+
+            // Меняем текст (зацикливаем последнюю фразу)
+            const phraseIndex = Math.min(clickCount, phrases.length - 1);
+            question.innerText = phrases[phraseIndex];
+            
+            // Анимация тряски
+            question.classList.remove('shake');
+            void question.offsetWidth; // trigger reflow
+            question.classList.add('shake');
+
+            // Логика роста кнопки ДА
+            const currentSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+            let newSize = currentSize * 1.3;
+            
+            // Ограничиваем рост, чтобы не порвало экран, но делаем кнопку доминирующей
+            yesBtn.style.fontSize = `${newSize}px`;
+            
+            // Если кликов много, "Да" занимает всё пространство или убирает "Нет"
+            if (clickCount > 5) {
+                noBtn.style.display = 'none';
+                yesBtn.style.width = '100%';
+                yesBtn.style.height = '100px'; // Большая кнопка
+                emoji.innerText = "😼";
+            }
+        });
+
+        yesBtn.addEventListener('click', () => {
+            card.style.display = 'none';
+            finalScreen.style.display = 'flex';
+            startConfetti();
+        });
+
+        // Создаем сердечки на фоне
+        function createHearts() {
+            const body = document.body;
+            for(let i=0; i<20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'bg-heart';
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 8 + 7 + 's';
+                heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+                body.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // Конфетти
+        function startConfetti() {
+            for(let i=0; i<80; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.backgroundColor = ['#ff4d6d', '#ff8fa3', '#ff0', '#0f0'][Math.floor(Math.random()*4)];
+                confetti.style.borderRadius = '50%';
+                confetti.style.zIndex = '1000';
+                confetti.style.pointerEvents = 'none'; // Чтобы не мешало кликам
+                document.body.appendChild(confetti);
+
+                const duration = Math.random() * 3 + 2;
+                confetti.animate([
+                    { top: '-10px', transform: 'translateX(0) rotate(0deg)' },
+                    { top: '110vh', transform: `translateX(${Math.random() * 100 - 50}px) rotate(${Math.random() * 360}deg)` }
+                ], {
+                    duration: duration * 1000,
+                    easing: 'linear'
+                });
+
+                setTimeout(() => confetti.remove(), duration * 1000);
+            }
+        }
+    </script>
+</body>
+</html>
